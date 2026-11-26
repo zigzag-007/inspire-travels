@@ -156,6 +156,12 @@
 }
 
 /* Enable smooth and responsive hover states on AOS-animated elements */
+/* Show focused controls right away instead of waiting for their entrance. */
+[data-aos]:focus-within {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+}
+
 /* Once an AOS element has animated (.aos-animate), we override the transition on hover to make it responsive (300ms) and remove the entry animation delay */
 [data-aos].aos-animate:hover {
     transition-duration: 300ms !important;

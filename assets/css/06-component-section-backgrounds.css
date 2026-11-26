@@ -462,7 +462,7 @@
     animation: fireflies-path-c 19s ease-in-out infinite !important;
 }
 
-/* 2. About (Colombo - White & Light-Green Fireflies with leaf silhouettes) */
+/* Keep the About backdrop static so it does not repaint while people scroll. */
 #about::after {
     background-image:
         radial-gradient(circle 11px at 7% 30%, rgba(144, 201, 138, 0.95) 0%, rgba(144, 201, 138, 0.4) 45%, transparent 75%),
@@ -473,7 +473,6 @@
     background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100px 100px;
     background-position: center, center, center, center, 10% 55%;
     background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-    animation: fireflies-path-c 18s ease-in-out infinite !important;
 }
 
 /* Mobile Screen Sizes (< 768px) */
@@ -538,6 +537,13 @@
     z-index: 15;
     animation: fireflies-path-a 14s ease-in-out infinite !important;
     will-change: transform, opacity;
+}
+
+/* Keep decorative motion on the part of the page people can see. */
+@media (prefers-reduced-motion: no-preference) {
+    #home:not(.is-depth-visible)::after {
+        animation-play-state: paused !important;
+    }
 }
 
 /* Keep the offers section close to the next heading on mobile. */

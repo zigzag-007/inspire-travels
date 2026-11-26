@@ -20,7 +20,6 @@ function initInspireTravels() {
     if (window.ReviewsModule) window.ReviewsModule.init();
     if (window.GalleryModule) window.GalleryModule.init();
     if (window.PromoModule) window.PromoModule.init();
-    if (window.CounterModule) window.CounterModule.init();
     if (window.WhatsAppModule) window.WhatsAppModule.init();
     // Console log for debugging
     console.log('Inspire Travels website loaded successfully!');

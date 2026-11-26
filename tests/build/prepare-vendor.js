@@ -17,7 +17,7 @@ for (const name of ['aos', 'photoswipe', 'swiper', '@phosphor-icons/web']) {
     const pkg = require(path.join(root, 'tests/node_modules', name, 'package.json'));
     copy(name, 'LICENSE', `licenses/${name.replace('@', '').replace('/', '-')}-${pkg.version}.LICENSE`);
 }
-for (const file of ['aos.css', 'aos.js']) copy('aos', 'dist/' + file, 'aos/' + file);
+copy('aos', 'dist/aos.css', 'aos/aos.css');
 for (const file of ['photoswipe.css', 'umd/photoswipe.umd.min.js', 'umd/photoswipe-lightbox.umd.min.js']) {
     copy('photoswipe', 'dist/' + file, 'photoswipe/' + path.basename(file));
 }

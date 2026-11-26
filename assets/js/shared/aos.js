@@ -1,47 +1,59 @@
-// AOS Module - Manages Animate On Scroll animations
-// Author: Zig Zag AI
-// Description: Handles AOS library initialization and configuration
-
+// Reveal each marked element once while keeping the existing CSS timings.
 (function() {
     'use strict';
 
     window.AOSModule = {
         init: function() {
-            // Initialize AOS (Animate On Scroll) with modern 2025 configuration
-            if (typeof AOS !== 'undefined') {
-                AOS.init({
-                    // Global settings
-                    duration: 1000,                    // Animation duration
-                    easing: 'ease-out-cubic',          // Modern easing function
-                    once: true,                        // Animate only once on page load
-                    mirror: false,                     // Don't animate on scroll up
-                    anchorPlacement: 'top-bottom',     // When element comes into view
+            const elements = document.querySelectorAll('[data-aos]');
+            const motion = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
+            const reveal = element => element.classList.add('aos-animate');
 
-                    // Performance optimizations
-                    startEvent: 'app-loaded', // Start after preloader completes and dispatches 'app-loaded'
-                    initClassName: 'aos-init',         // Class added after initialization
-                    animatedClassName: 'aos-animate',  // Class added on animation
-                    useClassNames: false,              // Don't use class names for animations
-
-                    // Responsive settings - disable on mobile for better performance
-                    disable: function() {
-                        return window.innerWidth < 768;
-                    },
-
-                    // Offset and delay settings
-                    offset: 120,                       // Offset from original trigger point
-                    delay: 0                          // Default delay
-                });
-
-                // Refresh AOS to animate elements already in viewport
-                setTimeout(() => {
-                    AOS.refresh();
-                }, 100);
-
-                console.log('AOS initialized with modern 2025 configuration');
-            } else {
-                console.warn('AOS library not loaded. Animations will not work.');
+            if (!window.IntersectionObserver || !motion.matches) {
+                elements.forEach(reveal);
+                return;
             }
+
+            document.body.dataset.aosDuration = '1000';
+            document.body.dataset.aosEasing = 'ease-out-cubic';
+            document.body.dataset.aosDelay = '0';
+
+            // Match the previous offset without polling document positions on scroll.
+            const observer = new window.IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) show(entry.target);
+                });
+            }, { rootMargin: '0px 0px -120px 0px' });
+
+            function show(element) {
+                reveal(element);
+                observer.unobserve(element);
+            }
+
+            const start = () => elements.forEach(element => {
+                if (element.classList.contains('aos-animate')) return;
+                element.classList.add('aos-init');
+                observer.observe(element);
+            });
+
+            // The first entrance should play when the loading overlay leaves.
+            if (document.getElementById('loading') && window.PreloaderModule && !window.PreloaderModule.completed) {
+                document.addEventListener('app-loaded', start, { once: true });
+            } else {
+                start();
+            }
+
+            // A link reached by keyboard should be visible even near the viewport edge.
+            document.addEventListener('focusin', event => {
+                for (let element = event.target.closest('[data-aos]'); element; element = element.parentElement.closest('[data-aos]')) {
+                    show(element);
+                }
+            });
+
+            const onMotionChange = () => {
+                if (!motion.matches) elements.forEach(show);
+            };
+            if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
+            else if (motion.addListener) motion.addListener(onMotionChange);
         }
     };
 })();

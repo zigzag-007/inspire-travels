@@ -250,61 +250,33 @@
         initScrollDepthEffect: function() {
             if (!this.heroSection) return;
             const bgWrapper = document.getElementById('hero-bg-wrapper');
-            const parallaxSections = document.querySelectorAll('.gowilds-footer, .tour-light-canopy');
-
+            let visible = !window.IntersectionObserver;
             let ticking = false;
 
+            // Only the visible hero still has scroll driven decoration.
             const onScroll = () => {
-                const scrollY = window.scrollY;
-                const heroHeight = this.heroSection.offsetHeight;
-                const windowHeight = window.innerHeight;
-                const parallaxMeasurements = [];
-                parallaxSections.forEach(section => {
-                    parallaxMeasurements.push({ section, rect: section.getBoundingClientRect() });
-                });
-
-                // 1. Apply vertical translation to background wrapper only when hero is visible
-                if (scrollY <= heroHeight + 100) {
-                    if (bgWrapper) {
-                        bgWrapper.style.transform = `translate3d(0, ${scrollY * 0.4}px, 0)`;
-                    }
-                }
-
-                // 3. Apply depth parallax to dark and light tropical decorative sections
-                const updates = [];
-                parallaxMeasurements.forEach(({ section, rect }) => {
-                    if (rect.top < windowHeight && rect.bottom > 0) {
-                        const progress = (windowHeight - rect.top) / (windowHeight + rect.height);
-                        const leafY = (progress - 0.5) * 45;
-                        const leafX = Math.sin(progress * Math.PI) * 15;
-                        const fireflyY = (progress - 0.5) * -70;
-                        const fireflyX = Math.sin(progress * Math.PI * 1.5) * 24;
-
-                        updates.push({
-                            section: section,
-                            leafX: leafX.toFixed(2),
-                            leafY: leafY.toFixed(2),
-                            fireflyX: fireflyX.toFixed(2),
-                            fireflyY: fireflyY.toFixed(2)
-                        });
-                    }
-                });
-
-                updates.forEach(u => {
-                    u.section.style.setProperty('--leaf-tx', u.leafX + 'px');
-                    u.section.style.setProperty('--leaf-ty', u.leafY + 'px');
-                    u.section.style.setProperty('--fly-tx', u.fireflyX + 'px');
-                    u.section.style.setProperty('--fly-ty', u.fireflyY + 'px');
-                });
-
                 ticking = false;
+                if (!visible || !bgWrapper) return;
+                bgWrapper.style.transform = this.reduceMotion ? '' : `translate3d(0, ${window.scrollY * 0.4}px, 0)`;
             };
 
-            window.addEventListener('scroll', () => {
+            const requestUpdate = () => {
                 if (!ticking) {
                     window.requestAnimationFrame(onScroll);
                     ticking = true;
                 }
+            };
+
+            if (window.IntersectionObserver) {
+                const observer = new window.IntersectionObserver(([entry]) => {
+                    visible = entry.isIntersecting;
+                    this.heroSection.classList.toggle('is-depth-visible', visible);
+                    if (visible) requestUpdate();
+                });
+                observer.observe(this.heroSection);
+            }
+            window.addEventListener('scroll', () => {
+                if (visible) requestUpdate();
             }, { passive: true });
 
             // 5. Lerped Mousemove Listener for Silk-Smooth Interactive Canopy Sway (with Inertia)
@@ -319,7 +291,8 @@
             let rafId = null;
             const self = this;
 
-            document.addEventListener('mousemove', (e) => {
+            this.heroSection.addEventListener('mousemove', (e) => {
+                if (this.reduceMotion) return;
                 targetMouseX = (e.clientX / window.innerWidth) - 0.5;
                 targetMouseY = (e.clientY / window.innerHeight) - 0.5;
 
@@ -329,6 +302,10 @@
             }, { passive: true });
 
             function updateLerpedMouse() {
+                if (self.reduceMotion || !visible || document.hidden) {
+                    rafId = null;
+                    return;
+                }
                 const dx = targetMouseX - currentMouseX;
                 const dy = targetMouseY - currentMouseY;
 

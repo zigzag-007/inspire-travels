@@ -55,20 +55,23 @@ test('desktop content grid and navigation fit their intended widths', async ({ p
         await page.goto('/');
         await page.evaluate(() => document.fonts.ready);
         await page.locator('#offers').scrollIntoViewIfNeeded();
-        const layout = await page.evaluate(() => {
-            const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
-            return { brand: box('#navbar .secondary-brand'), menu: box('#navbar .desktop-primary-nav'),
-                contact: box('#navbar .secondary-contact-action'),
-                containers: [...document.querySelectorAll('.site-content-container')].map(e => e.getBoundingClientRect().width),
-                width: document.documentElement.scrollWidth };
-        });
-        expect(layout.brand.right).toBeLessThanOrEqual(layout.menu.left);
-        expect(layout.menu.right).toBeLessThanOrEqual(layout.contact.left);
-        expect(layout.contact.right).toBeLessThan(width);
-        expect(layout.width).toBeLessThanOrEqual(width);
+        await expect(page.locator('body')).toHaveClass(/secondary-shell-scrolled/);
+        // The scroll update and header relayout can land on different frames.
+        await expect(async () => {
+            const layout = await page.evaluate(() => {
+                const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+                return { brand: box('#navbar .secondary-brand'), menu: box('#navbar .desktop-primary-nav'),
+                    contact: box('#navbar .secondary-contact-action'), width: document.documentElement.scrollWidth };
+            });
+            expect(layout.brand.right).toBeLessThanOrEqual(layout.menu.left);
+            expect(layout.menu.right).toBeLessThanOrEqual(layout.contact.left);
+            expect(layout.contact.right).toBeLessThan(width);
+            expect(layout.width).toBeLessThanOrEqual(width);
+        }).toPass({ timeout: 3000 });
         if (width === 1920) {
-            expect(layout.containers).toHaveLength(7);
-            for (const size of layout.containers) expect(size).toBe(1480);
+            const sizes = await page.locator('.site-content-container').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().width));
+            expect(sizes).toHaveLength(7);
+            for (const size of sizes) expect(size).toBe(1480);
             for (const section of ['offers', 'about', 'gallery', 'tours']) {
                 await page.locator('#' + section).evaluate(element => window.scrollTo(0, element.offsetTop - 80));
                 // Let the scroll observer finish before recording the composed section.

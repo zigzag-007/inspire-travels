@@ -203,6 +203,9 @@ function renderTourPage(tour, collectionData) {
     const collectionHref = collection ? 'collection-' + collection.slug + '.html' : '../index.html#tours';
     let html = readProjectFile('tours/index.html');
 
+    // Detail routes have no collection animation. The shared legacy shell still supports both.
+    html = html.replace(/^[\t ]*<script src="\.\.\/assets\/vendor\/gsap\/[^"\n]+"><\/script>\r?\n/gm, '');
+
     html = setHeadMetadata(html, { title: title, description: description, url: url, image: image });
     html = updateElementAttribute(html, 'tour-content', 'class', 'min-h-screen px-5 pb-20 pt-28 sm:px-8');
     html = setStructuredData(html, {

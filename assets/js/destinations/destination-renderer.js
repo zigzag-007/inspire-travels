@@ -175,13 +175,11 @@
 
             if (window.DestinationInquiryModule) window.DestinationInquiryModule.populate(data);
 
-            // Re-initialize icons and refresh AOS
+            // Add icons to the newly rendered destination details.
             if (window.PhosphorBridge) {
                 window.PhosphorBridge.reinit();
             }
-            if (typeof AOS !== 'undefined') {
-                AOS.refresh();
-            }        }
+        }
     };
 })();
 

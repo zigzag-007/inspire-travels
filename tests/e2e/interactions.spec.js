@@ -759,3 +759,25 @@ for (const width of [390, 768, 1440]) {
         expect(errors).toEqual([]);
     });
 }
+test('home scrolling does not update static footer decoration', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.locator('#footer');
+    await footer.scrollIntoViewIfNeeded();
+    const offset = await footer.evaluate(element => new Promise(resolve => {
+        window.dispatchEvent(new Event('scroll'));
+        requestAnimationFrame(() => resolve(element.style.getPropertyValue('--leaf-tx')));
+    }));
+    expect(offset).toBe('');
+    await expect.poll(() => page.locator('#about').evaluate(element => getComputedStyle(element, '::after').animationName)).toBe('none');
+    await expect.poll(() => page.locator('#home').evaluate(element => getComputedStyle(element, '::after').animationPlayState)).toBe('paused');
+});
+
+test('tour detail skips collection animation downloads', async ({ page }) => {
+    const downloads = [];
+    page.on('request', request => {
+        if (request.url().includes('/assets/vendor/gsap/')) downloads.push(request.url());
+    });
+    await page.goto('/tours/highlights-escape.html');
+    await expect(page.locator('#tour-hero')).toBeVisible();
+    expect(downloads).toEqual([]);
+});

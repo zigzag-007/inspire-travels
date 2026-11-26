@@ -17,16 +17,21 @@
 
     window.TourRendererModule = {
         render: function(tour) {
-            if (!tour || !canRender()) return false;
+            const container = document.getElementById('tour-content');
+            if (!tour || !container || !window.TourGalleryDataModule) return false;
 
             const galleryImages = window.TourGalleryDataModule.getByTour(tour.slug);
-            const otherTours = window.TourDataModule.getRelated(tour, 3);
-            const context = { galleryImages: galleryImages, otherTours: otherTours };
-            const html = [
-                window.TourShellTemplateModule.render(tour),
-                window.TourContentTemplateModule.render(tour, context),
-                window.TourMediaTemplateModule.render(tour, context)
-            ].join('\n');
+
+            // Built routes already have this markup and their image requests have started.
+            if (container.dataset.prerenderedRoute !== tour.slug) {
+                if (!canRender()) return false;
+                const context = { galleryImages, otherTours: window.TourDataModule.getRelated(tour, 3) };
+                container.outerHTML = [
+                    window.TourShellTemplateModule.render(tour),
+                    window.TourContentTemplateModule.render(tour, context),
+                    window.TourMediaTemplateModule.render(tour, context)
+                ].join('\n');
+            }
 
             document.title = tour.title + ' | Inspire Travels & Tours';
             const routePath = '/tours/' + encodeURIComponent(tour.slug) + '.html';
@@ -46,11 +51,6 @@
             document.body.classList.add('tour-detail-view');
             delete document.body.dataset.collectionAccent;
 
-            const container = document.getElementById('tour-content');
-            if (!container) return false;
-
-            // Reuse the built markup so hero images do not restart during startup.
-            if (container.dataset.prerenderedRoute !== tour.slug) container.outerHTML = html;
             window.activeTourGallery = galleryImages.map(function(image) {
                 return { src: '../' + image.src, title: image.title };
             });
