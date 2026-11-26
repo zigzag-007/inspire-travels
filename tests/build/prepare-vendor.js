@@ -21,7 +21,6 @@ copy('aos', 'dist/aos.css', 'aos/aos.css');
 for (const file of ['photoswipe.css', 'umd/photoswipe.umd.min.js', 'umd/photoswipe-lightbox.umd.min.js']) {
     copy('photoswipe', 'dist/' + file, 'photoswipe/' + path.basename(file));
 }
-for (const file of ['swiper-bundle.min.css', 'swiper-bundle.min.js']) copy('swiper', file, 'swiper/' + file);
 for (const file of ['gsap.min.js', 'ScrollTrigger.min.js']) copy('gsap', 'dist/' + file, 'gsap/' + file);
 copy('gsap', 'README.md', 'licenses/gsap-3.13.0.README');
 for (const weight of ['regular', 'fill']) {

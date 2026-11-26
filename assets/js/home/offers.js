@@ -65,14 +65,46 @@
                         spaceBetween: 20,
                     },
                     1280: {
-                        loopAdditionalSlides: 0,
+                        loopAdditionalSlides: 1,
                         centeredSlides: true,
                         slidesPerView: 3,
                         spaceBetween: 20,
                     },
                 },
             });
+            this.bindPagination();
             this.bindVisibility();
+        },
+
+        // Distant jumps can move visible slides out of the track during a loop fix.
+        // Use adjacent moves and let the most recent click choose the destination.
+        bindPagination: function() {
+            const swiper = this.swiper;
+            let target = null;
+
+            function advance() {
+                if (target === null || swiper.animating) return;
+                const count = swiper.pagination.bullets.length;
+                const forward = (target - swiper.realIndex + count) % count;
+                if (forward === 0) {
+                    target = null;
+                    return;
+                }
+                const speed = swiper.params.speed === 0 ? 0 : 235;
+                if (forward <= count / 2) swiper.slideNext(speed);
+                else swiper.slidePrev(speed);
+            }
+
+            swiper.pagination.el.addEventListener('click', event => {
+                const index = swiper.pagination.bullets.indexOf(event.target.closest('.swiper-pagination-bullet'));
+                if (index < 0) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                target = index;
+                advance();
+            }, true);
+            // A zero duration loop correction can emit this before its move finishes.
+            swiper.on('transitionEnd', () => queueMicrotask(advance));
         },
 
         // Keep automatic movement quiet when the offer cards cannot be seen.

@@ -19,7 +19,7 @@ test('public pages use local runtime libraries and fonts', () => {
 });
 
 test('local font and icon styles resolve their font files', () => {
-    for (const file of ['fonts/fonts.css', 'fonts/packages.css', 'phosphor/regular/style.css', 'phosphor/fill/style.css']) {
+    for (const file of ['fonts/fonts.css', 'fonts/packages.css', 'phosphor/regular/style.css', 'phosphor/fill/style.css', 'phosphor/site-subset.css']) {
         const cssPath = path.join(root, 'assets/vendor', file);
         const css = fs.readFileSync(cssPath, 'utf8');
         for (const match of css.matchAll(/url\(['"]?([^'"\)]+)['"]?\)/g)) {

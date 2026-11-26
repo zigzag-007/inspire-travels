@@ -207,6 +207,51 @@ test('offer carousel uses full width previews and tour cards keep Explore links'
     }
 });
 
+// Check the painted track throughout jumps in both directions around the loop.
+test('offer dot jumps keep the track filled while moving', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/');
+    const dots = page.locator('.offers-pagination button');
+    await dots.nth(6).click();
+    await expect.poll(() => page.locator('.offers-swiper').evaluate(element => {
+        return !element.swiper.animating && element.swiper.realIndex === 6;
+    })).toBe(true);
+
+    const gaps = await page.locator('.offers-swiper').evaluate(async element => {
+        const buttons = [...element.parentElement.parentElement.querySelectorAll('.offers-pagination button')];
+        const swiper = element.swiper;
+        const gaps = [];
+        for (const sequence of [[2], [6, 1, 5, 0, 3], [0, 6]]) {
+            let click = 0;
+            const started = performance.now();
+            await new Promise(resolve => {
+                function frame(now) {
+                    if (click < sequence.length && now - started >= click * 95) {
+                        const button = buttons[sequence[click++]];
+                        button.focus({ preventScroll: true });
+                        button.click();
+                    }
+                    const boxes = [...element.querySelectorAll('.swiper-slide')].map(card => card.getBoundingClientRect());
+                    const left = Math.min(...boxes.map(box => box.left));
+                    const right = Math.max(...boxes.map(box => box.right));
+                    if (left > 22 || right < document.documentElement.clientWidth - 22) {
+                        const gap = Math.round(Math.max(left, document.documentElement.clientWidth - right));
+                        if (!gaps.length || gap > gaps.at(-1)) gaps.push(gap);
+                    }
+                    const settled = click === sequence.length && !swiper.animating && swiper.realIndex === sequence.at(-1);
+                    if (settled || now - started > 4000) {
+                        if (!settled) gaps.push('last dot did not settle: ' + sequence.at(-1));
+                        resolve();
+                    } else requestAnimationFrame(frame);
+                }
+                requestAnimationFrame(frame);
+            });
+        }
+        return gaps;
+    });
+    expect(gaps).toEqual([]);
+});
+
 // Dots share the pause boundary, and both enquiry inputs open one correct draft.
 test('offer pagination focus pauses autoplay and card actions open one enquiry', async ({ page, context }) => {
     await context.route('https://api.whatsapp.com/**', route => route.fulfill({ status: 200, body: 'Enquiry draft' }));
@@ -780,4 +825,26 @@ test('tour detail skips collection animation downloads', async ({ page }) => {
     await page.goto('/tours/highlights-escape.html');
     await expect(page.locator('#tour-hero')).toBeVisible();
     expect(downloads).toEqual([]);
+});
+test('homepage gallery reveals avoid filtering and pinned photo layers', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const card = page.locator('#gallery .gallery-archive-item').first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveClass(/aos-animate/);
+    await expect(card).toHaveCSS('filter', 'none');
+    await expect(card).toHaveCSS('will-change', 'auto');
+});
+
+test('common icons load only the small font subsets', async ({ page }) => {
+    const fonts = new Set();
+    page.on('request', request => {
+        const file = new URL(request.url()).pathname;
+        if (/\/phosphor\/.*\.woff2$/.test(file)) fonts.add(file.split('/').at(-1));
+    });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#gallery').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.fonts.ready);
+    expect([...fonts].sort()).toEqual(['Phosphor-Fill-site.woff2', 'Phosphor-site.woff2']);
 });

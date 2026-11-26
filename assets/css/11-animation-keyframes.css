@@ -116,6 +116,20 @@
     filter: blur(0);
 }
 
+/* Large photos keep the same entrance without a filter layer on every card. */
+#gallery [data-aos="fade-up-blur"] {
+    filter: none;
+    transition-property: opacity, transform;
+    will-change: auto;
+}
+
+/* Loop corrections must land immediately when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+    .offers-swiper .swiper-wrapper {
+        transition-duration: 0s !important;
+    }
+}
+
 /* Premium Scale Up with Fluid Blur */
 [data-aos="scale-up-blur"] {
     opacity: 0;

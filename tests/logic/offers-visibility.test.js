@@ -18,7 +18,15 @@ test('offers autoplay stops outside its section and while the tab is hidden', ()
         IntersectionObserver: class { constructor(callback) { intersect = callback; } observe() {} },
         addEventListener() {} };
     class Swiper {
-        constructor(selector, config) { options = config; this.el = element; this.params = {}; this.realIndex = 2; this.autoplay = { start() { running = true; }, stop() { running = false; } }; }
+        constructor(selector, config) {
+            options = config;
+            this.el = element;
+            this.params = {};
+            this.realIndex = 2;
+            this.pagination = { el: { addEventListener() {} } };
+            this.autoplay = { start() { running = true; }, stop() { running = false; } };
+        }
+        on() {}
         slideNext() { moves += 1; }
         slidePrev() { moves -= 1; }
     }
