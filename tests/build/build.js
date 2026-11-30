@@ -147,6 +147,30 @@ function hashBuildFiles(outputRoot) {
     return hash.digest('hex').slice(0, 16);
 }
 
+// Give changed scripts and styles new URLs even if a CDN still has the old files.
+function versionPageAssets(outputRoot) {
+    const origin = 'https://build.invalid';
+    const versions = new Map();
+    walk(outputRoot).filter(file => file.endsWith('.html')).forEach(function(file) {
+        const base = origin + '/' + path.relative(outputRoot, file).split(path.sep).join('/');
+        const html = fs.readFileSync(file, 'utf8').replace(
+            /(<(?:script|link)\b[^>]*?\s(?:src|href)=)(["'])([^"']+)\2/gi,
+            function(reference, prefix, quote, href) {
+                const url = new URL(href, base);
+                if (url.origin !== origin || !/^\/assets\/.*\.(?:css|js)$/.test(url.pathname)) return reference;
+                if (!versions.has(url.pathname)) {
+                    const asset = path.join(outputRoot, decodeURIComponent(url.pathname));
+                    const hash = crypto.createHash('sha256').update(fs.readFileSync(asset)).digest('hex').slice(0, 16);
+                    versions.set(url.pathname, hash);
+                }
+                url.searchParams.set('v', versions.get(url.pathname));
+                return prefix + quote + href.split(/[?#]/)[0] + '?' + url.searchParams + url.hash + quote;
+            }
+        );
+        fs.writeFileSync(file, html);
+    });
+}
+
 function addOfflineRegistration(outputRoot) {
     const offlineScript = path.join(outputRoot, 'assets/js/shared/offline.js');
     const workerTemplate = path.join(__dirname, 'service-worker-template.js');
@@ -252,6 +276,7 @@ async function build(outputArgument) {
             fs.mkdirSync(path.dirname(previewCss), { recursive: true });
             if (!fs.existsSync(previewCss) || !fs.readFileSync(previewCss).equals(css)) fs.writeFileSync(previewCss, css);
         }
+        versionPageAssets(outputRoot);
         addOfflineRegistration(outputRoot);
         console.log('Built deployable site in ' + path.relative(projectRoot, outputRoot) + '.');
     } finally {

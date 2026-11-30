@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -53,6 +54,10 @@ test('production build contains only deployable site files and compiled Tailwind
                     if (url.origin !== 'https://local.test' || !url.pathname.startsWith('/assets/')) continue;
                     const asset = path.join(outputRoot, decodeURIComponent(url.pathname));
                     assert.ok(fs.existsSync(asset), file + ' references missing ' + url.pathname);
+                    if (file.endsWith('.html') && /\.(?:css|js)$/.test(url.pathname) && !url.pathname.endsWith('/offline.js')) {
+                        const contentHash = crypto.createHash('sha256').update(fs.readFileSync(asset)).digest('hex').slice(0, 16);
+                        assert.equal(url.searchParams.get('v'), contentHash, file + ' needs a fresh cache key for ' + url.pathname);
+                    }
                 }
             }
         }
