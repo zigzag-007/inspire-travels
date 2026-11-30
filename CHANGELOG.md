@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.2 (2026-12-01)
+
+### Site updates
+
+- Added a Travel FAQ and a Privacy Policy with the shared header, mobile menu, and footer.
+- Added a branded 404 page and a server error fallback. The footer now includes a direct link to the XML sitemap.
+
+### Reliability
+
+- Added content based cache keys to production scripts and styles so a new page loads its matching assets.
+- Updated deployment checks for versioned asset URLs and added browser coverage for the help pages and their links.
+
+[Compare with 2.2.1](https://github.com/zigzag-007/inspire-travels/compare/9f88868...d0c69c1)
+
 ## 2.2.1 (2026-11-30)
 
 ### Site updates
