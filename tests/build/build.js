@@ -15,7 +15,7 @@ try {
 } catch (error) {
     tailwindCli = null;
 }
-const sourcePages = ['index.html', 'gallery.html', 'tours/index.html', 'destinations/index.html'];
+const sourcePages = ['index.html', 'gallery.html', 'tours/index.html', 'destinations/index.html', 'faq.html', 'privacy.html'];
 const dynamicClasses = ['pt-2', 'pt-4', 'md:pl-6'];
 
 function walk(directory) {

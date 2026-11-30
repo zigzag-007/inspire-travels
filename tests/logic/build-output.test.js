@@ -20,7 +20,7 @@ test('production build contains only deployable site files and compiled Tailwind
         });
         assert.equal(result.status, 0, result.stderr);
 
-        ['index.html', 'gallery.html', 'tours/index.html', 'destinations/index.html', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', '4c8bcacc-1d31-4999-8a15-f5dfd0c3963e.html', 'assets/css/generated/tailwind.css'].forEach(function(file) {
+        ['index.html', 'gallery.html', 'tours/index.html', 'destinations/index.html', 'faq.html', 'privacy.html', '404.html', '500.html', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', '4c8bcacc-1d31-4999-8a15-f5dfd0c3963e.html', 'assets/css/generated/tailwind.css'].forEach(function(file) {
             assert.ok(fs.statSync(path.join(outputRoot, file)).size > 0, 'missing build output: ' + file);
         });
         assert.ok(fs.existsSync(path.join(outputRoot, 'tours/collection-family.html')));

@@ -5,7 +5,7 @@
     'use strict';
 
     function pathTo(path) {
-        return (document.body.dataset.navBase || '') + path;
+        return (document.body?.dataset.navBase || '') + path;
     }
 
     function renderDesktopMenu(key, label) {
@@ -301,7 +301,7 @@
                 '<div class="footer-widget-area pt-16 pb-0"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">' +
                     '<div class="footer-widget about-company-widget mb-8"><h4 class="widget-title font-display text-xl font-bold mb-4">About Inspire Travels</h4><div class="footer-content"><p class="leading-relaxed mb-4">For over 5 years, we have been creating unforgettable journeys that showcase the authentic beauty and rich culture of Sri Lanka.</p><p class="footer-registration text-sm leading-relaxed mb-4">Company Registration Number: PV-00379338</p><div class="footer-logo flex items-center space-x-2"><div class="flex flex-col"><span class="font-display font-bold text-lg text-white">Inspire Travels</span><span class="text-sm text-white/60">& Tours</span></div></div></div></div>' +
                     '<div class="footer-widget service-nav-widget mb-8"><h4 class="widget-title font-display text-xl font-bold mb-4">Our Tours</h4><div class="footer-content"><ul class="footer-widget-nav space-y-2">' + tourLinks + '</ul></div></div>' +
-                    '<div class="footer-widget service-nav-widget mb-8"><h4 class="widget-title font-display text-xl font-bold mb-4">Quick Links</h4><div class="footer-content"><ul class="footer-widget-nav space-y-2"><li><a href="' + pathTo('index.html#about') + '">About Us</a></li><li><a href="' + pathTo('gallery.html') + '">Photo Gallery</a></li><li><a href="' + pathTo('index.html#reviews') + '">Customer Reviews</a></li><li><a href="#footer">Contact Us</a></li><li><a href="#footer">Get Quote</a></li></ul></div></div>' +
+                    '<div class="footer-widget service-nav-widget mb-8"><h4 class="widget-title font-display text-xl font-bold mb-4">Quick Links</h4><div class="footer-content"><ul class="footer-widget-nav space-y-2"><li><a href="' + pathTo('index.html#about') + '">About Us</a></li><li><a href="' + pathTo('faq.html') + '">Travel FAQ</a></li><li><a href="' + pathTo('privacy.html') + '">Privacy policy</a></li><li><a href="#footer">Contact Us</a></li><li><a href="' + pathTo('sitemap.xml') + '">Sitemap</a></li></ul></div></div>' +
                 '</div></div>' +
                 '<div class="footer-copyright border-t border-white/10 py-8"><div class="text-center"><p class="text-sm md:text-base flex flex-wrap justify-center gap-1"><span>Copyright © 2026 Inspire Travels & Tours, All Rights Reserved.</span><span>Made with <i class="ph-fill ph-heart"></i> by Zig Zag</span></p></div></div>' +
             '</div>' +
@@ -709,22 +709,24 @@
     }
 
     function init() {
-        if (!document.body.classList.contains('secondary-page-theme')) return;
+        if (!document.body?.classList.contains('secondary-page-theme')) return;
 
         document.querySelector('.top-contact-bar')?.remove();
 
         var navbar = document.getElementById('navbar');
-        if (navbar) navbar.outerHTML = renderHeader();
+        if (navbar && !navbar.hasAttribute('data-prerendered-shell')) navbar.outerHTML = renderHeader();
 
         var mobileMenu = document.getElementById('mobile-menu');
         if (mobileMenu) mobileMenu.outerHTML = renderMobileMenu();
 
         var footer = document.getElementById('footer');
-        if (footer) footer.outerHTML = renderFooter();
+        if (footer && !footer.hasAttribute('data-prerendered-shell')) footer.outerHTML = renderFooter();
 
-        document.body.insertAdjacentHTML('afterbegin', renderAmbient());
-        initAmbientMotion();
-        initAmbientParticles();
+        if (!document.body.classList.contains('support-page')) {
+            document.body.insertAdjacentHTML('afterbegin', renderAmbient());
+            initAmbientMotion();
+            initAmbientParticles();
+        }
         initFooterSlider();
 
         var updateHeader = function () {
@@ -758,11 +760,11 @@
 
         updateHeader();
         window.addEventListener('scroll', requestHeaderUpdate, { passive: true });
-        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        if (!document.body.classList.contains('support-page') && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
             window.addEventListener('pointermove', requestAmbientLightUpdate, { passive: true });
         }
     }
 
-    window.SiteShellModule = { init: init };
+    window.SiteShellModule = { init: init, renderHeader: renderHeader, renderFooter: renderFooter };
     init();
 })();

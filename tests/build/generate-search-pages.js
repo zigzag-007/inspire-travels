@@ -446,7 +446,18 @@ function main() {
         destinationCount += 1;
     });
 
-    if (outputRoot !== projectRoot) writeRoute('gallery.html', readProjectFile('gallery.html'));
+    if (outputRoot !== projectRoot) {
+        writeRoute('gallery.html', readProjectFile('gallery.html'));
+        const shell = loadBrowserData('assets/js/shared/site-shell.js', 'SiteShellModule');
+        // Prerender the same navigation and footer the source preview uses.
+        for (const page of ['faq.html', 'privacy.html']) {
+            const html = replaceElement(readProjectFile(page), 'navbar',
+                shell.renderHeader().replace('id="navbar"', 'id="navbar" data-prerendered-shell'));
+            const withFooter = replaceElement(html, 'footer',
+                shell.renderFooter().replace('id="footer"', 'id="footer" data-prerendered-shell'));
+            fs.writeFileSync(path.join(outputRoot, page), withFooter);
+        }
+    }
     console.log('Generated ' + tourCount + ' tour pages, ' + collectionCount + ' tour collections, and ' + destinationCount + ' destination guides.');
 }
 

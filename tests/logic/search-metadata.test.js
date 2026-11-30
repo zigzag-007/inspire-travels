@@ -138,10 +138,16 @@ test('build creates crawlable route pages with unique metadata and itinerary con
             else if (entry.name.endsWith('.html')) pages.push(file);
         });
         collect(output);
-        assert.equal(pages.length, 30);
+        assert.equal(pages.length, 32);
         for (const file of pages) {
             const html = fs.readFileSync(file, 'utf8');
             assert.doesNotMatch(html, /id="loading"/, file);
+            if (['faq.html', 'privacy.html'].includes(path.basename(file))) {
+                assert.ok(html.includes('rel="canonical" href="https://inspiretraveltours.com/' + path.basename(file) + '"'), file);
+                assert.match(html, /id="navbar" data-prerendered-shell class="secondary-site-header"/);
+                assert.match(html, /id="footer" data-prerendered-shell/);
+                continue;
+            }
             if (path.basename(file) === 'gallery.html') {
                 assert.match(html, /data-prerendered-hero/);
                 assert.match(html, /id="gallery-facts-dock"/);

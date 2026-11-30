@@ -1,0 +1,353 @@
+/* The support pages share the secondary shell and keep their reading area quiet. */
+.support-page {
+    --help-width: 78rem;
+    --help-gutter: clamp(1.25rem, 5vw, 4rem);
+    --help-rule: #d9ded3;
+    color: var(--text-color);
+}
+
+.help-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fffaf0;
+    background: linear-gradient(110deg, #102d24, #234639);
+}
+
+.help-hero-image,
+.help-hero--photo::after {
+    position: absolute;
+    inset: 0 0 0 37%;
+    width: 63%;
+    height: 100%;
+    z-index: -1;
+}
+
+.help-hero-image {
+    object-fit: cover;
+    object-position: center 57%;
+}
+
+.help-hero--photo::after {
+    content: "";
+    background: linear-gradient(90deg, #19382c, #16352b36 75%),
+        linear-gradient(180deg, #091e17ab, transparent 60%);
+}
+
+.help-hero-copy,
+.help-content {
+    width: min(100% - 2 * var(--help-gutter), var(--help-width));
+    margin-inline: auto;
+}
+
+.help-hero-copy {
+    padding-block: clamp(8.5rem, 10vw, 12rem) clamp(3.25rem, 6vw, 6.25rem);
+}
+
+.help-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .75rem;
+    font-size: .875rem;
+    color: #f0e3c9;
+    margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.help-breadcrumb a,
+.help-content a:not(.help-action) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .22em;
+}
+
+.help-hero h1,
+.help-content h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+    letter-spacing: -.025em;
+}
+
+.help-hero h1 {
+    font-size: clamp(3.5rem, 7vw, 7.5rem);
+    line-height: .97;
+    margin: 0 0 1.25rem;
+}
+
+.help-hero-copy > p {
+    max-width: 34ch;
+    margin: 0;
+    line-height: 1.55;
+    font-size: clamp(1.05rem, 1.2vw, 1.375rem);
+    color: #f5ebd9;
+}
+
+.help-content {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 6rem);
+    align-items: start;
+    padding-block: clamp(3rem, 6vw, 7rem);
+}
+
+.help-content h2 {
+    font-size: clamp(1.85rem, 2.8vw, 2.8rem);
+    line-height: 1.12;
+    margin: 0 0 1rem;
+}
+
+.help-content p {
+    line-height: 1.65;
+    color: #43594e;
+    margin: 0 0 1rem;
+}
+
+.help-content a:focus-visible,
+.help-hero a:focus-visible,
+.help-questions summary:focus-visible {
+    outline: 2px solid #9a6b2c;
+    outline-offset: 4px;
+}
+
+.help-hero a:focus-visible { outline-color: #f0c781; }
+
+.help-questions details { border-block-end: 1px solid var(--help-rule); }
+.help-questions details:first-of-type { border-block-start: 1px solid var(--help-rule); }
+
+.help-questions summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem .3rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: clamp(1rem, 1.2vw, 1.2rem);
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.help-questions summary::-webkit-details-marker { display: none; }
+
+.help-questions summary::after {
+    justify-self: center;
+    width: .55rem;
+    height: .55rem;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    content: "";
+    transform: rotate(45deg);
+    transition: transform 180ms ease-out;
+}
+
+.help-questions details[open] summary::after { transform: rotate(225deg); }
+
+.help-questions details p {
+    max-width: 62ch;
+    margin: 0 1.5rem 1.25rem .3rem;
+}
+
+.help-contact {
+    background: #edf0e6;
+    border-block-start: 2px solid #a5824b;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+}
+
+.help-contact h2 {
+    font-size: clamp(1.65rem, 2.2vw, 2.1rem);
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.help-contact p { margin: 0 0 .3rem; }
+.help-contact a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+.help-action {
+    padding: .65rem 1rem;
+    background: #173c30;
+    border: 1px solid #173c30;
+    color: #fffdf7;
+    font-weight: 750;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.help-action:focus-visible {
+    color: #173c30;
+    background: transparent;
+}
+
+/* Give the policy its own editorial cover and a clear place to start reading. */
+body.privacy-page {
+    background: #f6f3ea;
+}
+
+.privacy-hero {
+    background: radial-gradient(ellipse at 85% 100%, #304735 0, transparent 63%),
+        #112c24;
+    border-block-end: 1px solid #ae925b;
+}
+
+.privacy-hero-inner {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.6rem, 5vw, 5.5rem);
+    padding-block: clamp(7rem, 9vw, 10rem) clamp(2rem, 4.5vw, 4.5rem);
+}
+
+.privacy-hero h1 {
+    font-size: clamp(3.25rem, 6.4vw, 7rem);
+    text-wrap: initial;
+}
+
+.privacy-intro {
+    max-width: 36ch;
+    font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+    line-height: 1.6;
+    color: #eae9d8;
+}
+
+.privacy-hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    min-height: 2.75rem;
+    margin-block-start: .85rem;
+    color: #f3d59b;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: .3em;
+}
+
+.privacy-landscape { margin: 0; }
+
+.privacy-landscape img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 58%;
+    border: 1px solid #c8b38582;
+}
+
+.privacy-landscape figcaption {
+    margin-block-start: .6rem;
+    color: #dedac3;
+    font-size: .8rem;
+    text-align: right;
+}
+
+.help-contents {
+    padding: clamp(1rem, 2vw, 1.5rem);
+    background: #e9ede3;
+    border-block-start: 2px solid #9d8152;
+}
+
+.help-contents h2 {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: normal;
+    margin-block-end: .55rem;
+}
+
+.help-contents li + li { border-block-start: 1px solid #cfd7ca; }
+
+.help-content .help-contents a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .55rem;
+    min-height: 2.75rem;
+    padding-block: .35rem;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.help-contents a::after {
+    content: "";
+    width: .36rem;
+    height: .36rem;
+    flex: 0 0 auto;
+    border-block-start: 1px solid currentColor;
+    border-inline-end: 1px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.help-content .help-contents a:hover { text-decoration: underline; }
+
+.help-policy { width: 100%; max-width: 67ch; }
+.help-policy section { scroll-margin-top: 7rem; }
+.help-policy section:target h2 { color: #1a634e; }
+.help-policy section + section {
+    margin-block-start: clamp(1.8rem, 4vw, 3rem);
+    padding-block-start: clamp(1.8rem, 4vw, 3rem);
+    border-block-start: 1px solid var(--help-rule);
+}
+
+.help-policy p:last-child { margin-block-end: 0; }
+
+.help-policy .privacy-requests {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background: #eee8d9;
+    border: 1px solid #d8c8a7;
+}
+
+.privacy-requests .help-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+}
+
+#navbar.help-fallback-header {
+    justify-content: space-between;
+    padding-inline: var(--help-gutter);
+    background: #102d24 !important;
+}
+
+.help-fallback-links,
+.help-fallback-footer { padding-inline: var(--help-gutter); background: #102d24; color: #fffaf0; }
+.help-fallback-links { padding-block: 5.5rem 1rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+.help-fallback-footer { padding-block: 2rem; }
+
+.support-page:not(.mobile-menu-open) #mobile-menu { box-shadow: none; }
+
+@media (min-width: 700px) {
+    .privacy-hero-inner { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 800px) {
+    .help-content--faq { grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); }
+    .help-content--policy { grid-template-columns: minmax(12rem, 19rem) minmax(0, 1fr); }
+    .help-contents { position: sticky; top: 6.5rem; }
+}
+
+@media (min-width: 2200px) {
+    .support-page { --help-width: 96rem; }
+    .help-content { font-size: 1.2rem; }
+    .help-content h2 { font-size: 3rem; }
+    .help-questions summary { font-size: 1.3rem; }
+    .help-contact h2 { font-size: 2.25rem; }
+    .help-contents h2 { font-size: 1.2rem; }
+}
+
+@media (max-width: 799px) {
+    .help-hero-image,
+    .help-hero--photo::after { inset: 0; width: 100%; }
+    .help-hero--photo::after {
+        background: linear-gradient(90deg, #0c2519e3, #112c22a1),
+            linear-gradient(180deg, #091e17b5, transparent);
+    }
+}
+
+@media (hover: hover) {
+    .help-action:hover { background: transparent; color: #173c30; }
+    .help-questions summary:hover { background: #edf0e6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .help-questions summary::after,
+    .help-action { transition: none; }
+}

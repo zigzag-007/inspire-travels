@@ -3,7 +3,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '../..', process.env.SITE_ROOT || 'tests/local/dist');
+const projectRoot = path.resolve(__dirname, '../..');
+const root = path.resolve(projectRoot, process.env.SITE_ROOT || 'tests/local/dist');
 const port = Number(process.env.SITE_PORT || 8093);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.xml': 'application/xml',
@@ -23,10 +24,24 @@ const server = http.createServer((request, response) => {
             return;
         }
     }
-    const file = path.resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
+    // The production build copies the same XML to the URL used by the footer.
+    const localPath = root === projectRoot && pathname === '/sitemap.xml' ? '/public/sitemap.xml' : pathname;
+    const file = path.resolve(root, '.' + localPath + (localPath.endsWith('/') ? 'index.html' : ''));
     if (!file.startsWith(root + path.sep)) { response.writeHead(403).end(); return; }
     fs.stat(file, (error, stat) => {
-        if (error || !stat.isFile()) { response.writeHead(404).end('Not found'); return; }
+        if (error || !stat.isFile()) {
+            // Match the hosts for browser navigations while leaving missing assets as plain 404s.
+            if ((request.headers.accept || '').includes('text/html')) {
+                const fallback = path.join(root, '404.html');
+                fs.readFile(fallback, (readError, html) => {
+                    if (readError) { response.writeHead(404).end('Not found'); return; }
+                    response.writeHead(404, { 'Content-Type': types['.html'] }).end(request.method === 'HEAD' ? undefined : html);
+                });
+                return;
+            }
+            response.writeHead(404).end('Not found');
+            return;
+        }
         const modified = stat.mtime.toUTCString();
         const headers = { 'Content-Type': types[path.extname(file)] || 'application/octet-stream',
             'Cache-Control': 'public, max-age=0, must-revalidate', 'Last-Modified': modified };
