@@ -311,9 +311,10 @@ test('pointer input cancels a page jump before its first frame', async ({ page }
 
 // A blocked enhancement must leave ordinary browser navigation working.
 test('missing Lenis keeps native scrolling and section navigation usable', async ({ page }) => {
-    await page.route('**/assets/vendor/lenis/lenis.min.js', route => route.abort());
+    await page.route(url => url.pathname === '/assets/vendor/lenis/lenis.min.js', route => route.abort());
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    expect(await page.evaluate(() => typeof window.Lenis)).toBe('undefined');
     await page.getByRole('button', { name: 'Explore our tour packages', exact: true }).click();
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
     await page.getByRole('link', { name: 'Back to top', exact: true }).click();
