@@ -1,6 +1,6 @@
 {
   "name": "inspire-travels",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "description": "Static website for Inspire Travels & Tours",
   "engines": { "node": ">=22" },
