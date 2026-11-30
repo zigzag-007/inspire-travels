@@ -80,9 +80,13 @@ test('destination tiles keep readable copy and keyboard guide links', async ({ p
         await expect(cards).toHaveCount(7);
         for (const card of await cards.all()) {
             await card.scrollIntoViewIfNeeded();
-            const image = await card.locator('img').boundingBox();
-            const title = await card.locator('h3').boundingBox();
-            expect(title.y >= image.y + image.height - 1 || title.x >= image.x + image.width - 1).toBe(true);
+            // Read both boxes together because scrolling can move them between calls.
+            const { title, image } = await card.evaluate(element => ({
+                title: element.querySelector('h3').getBoundingClientRect().toJSON(),
+                image: element.querySelector('img').getBoundingClientRect().toJSON()
+            }));
+            expect(title.top >= image.bottom - 1 || title.left >= image.right - 1,
+                `Destination title at ${width}px must sit below or beside its photo`).toBe(true);
             await expect(card.getByRole('link', { name: /Explore/ })).toHaveAttribute('href', /destinations\/.+\.html$/);
             expect(await card.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
         }
